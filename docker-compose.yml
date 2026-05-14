@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-workassistant}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-workassistant}
+      POSTGRES_DB: ${POSTGRES_DB:-workassistant}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-workassistant}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uvicorn workassistant.main:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${PRIMARY_PROJECT_ROOT:-/tmp/repos}:${PRIMARY_PROJECT_ROOT:-/tmp/repos}:ro
+
+  scan-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m workassistant.jobs.scan_worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${PRIMARY_PROJECT_ROOT:-/tmp/repos}:${PRIMARY_PROJECT_ROOT:-/tmp/repos}:ro
+
+volumes:
+  postgres_data:
