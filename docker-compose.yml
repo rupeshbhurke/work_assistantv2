@@ -52,5 +52,15 @@ services:
     volumes:
       - ${PRIMARY_PROJECT_ROOT:-/tmp/repos}:${PRIMARY_PROJECT_ROOT:-/tmp/repos}:ro
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - web
+
 volumes:
   postgres_data:

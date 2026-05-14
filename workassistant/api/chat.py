@@ -21,7 +21,6 @@ class CreateConversationRequest(BaseModel):
 
 
 class SendMessageRequest(BaseModel):
-    conversation_id: uuid.UUID
     content: str
 
 
@@ -112,6 +111,33 @@ async def get_conversation_state(
         "last_tool_called": state.last_tool_called,
         "last_tool_result_summary": state.last_tool_result_summary,
         "updated_at": state.updated_at.isoformat(),
+    }
+
+
+@router.post("/conversations/{conversation_id}/messages")
+async def send_message(
+    conversation_id: uuid.UUID,
+    body: SendMessageRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    conv = await db.get(Conversation, conversation_id)
+    if conv is None:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    user_msg = ChatMessage(
+        id=uuid.uuid4(),
+        conversation_id=conversation_id,
+        role="user",
+        content=body.content,
+    )
+    db.add(user_msg)
+    await db.flush()
+    await db.refresh(user_msg)
+    return {
+        "id": str(user_msg.id),
+        "role": user_msg.role,
+        "content": user_msg.content,
+        "created_at": user_msg.created_at.isoformat(),
     }
 
 
