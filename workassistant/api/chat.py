@@ -120,6 +120,8 @@ async def send_message(
     body: SendMessageRequest,
     db: AsyncSession = Depends(get_db),
 ):
+    from workassistant.services.chat_ai import get_ai_response
+
     conv = await db.get(Conversation, conversation_id)
     if conv is None:
         raise HTTPException(status_code=404, detail="Conversation not found")
@@ -133,11 +135,36 @@ async def send_message(
     db.add(user_msg)
     await db.flush()
     await db.refresh(user_msg)
+
+    try:
+        ai_text, _tool_calls = await get_ai_response(db, conversation_id, body.content)
+    except Exception as exc:
+        ai_text = f"Error generating response: {exc}"
+
+    assistant_msg = ChatMessage(
+        id=uuid.uuid4(),
+        conversation_id=conversation_id,
+        role="assistant",
+        content=ai_text,
+    )
+    db.add(assistant_msg)
+    await db.flush()
+    await db.refresh(assistant_msg)
+    await db.commit()
+
     return {
-        "id": str(user_msg.id),
-        "role": user_msg.role,
-        "content": user_msg.content,
-        "created_at": user_msg.created_at.isoformat(),
+        "user_message": {
+            "id": str(user_msg.id),
+            "role": user_msg.role,
+            "content": user_msg.content,
+            "created_at": user_msg.created_at.isoformat(),
+        },
+        "assistant_message": {
+            "id": str(assistant_msg.id),
+            "role": assistant_msg.role,
+            "content": assistant_msg.content,
+            "created_at": assistant_msg.created_at.isoformat(),
+        },
     }
 
 

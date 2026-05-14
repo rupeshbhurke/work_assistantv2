@@ -12,7 +12,10 @@ export const chatApi = {
     api.get<ChatMessage[]>(`/chat/conversations/${conversationId}/messages`),
 
   sendMessage: (conversationId: string, content: string) =>
-    api.post<ChatMessage>(`/chat/conversations/${conversationId}/messages`, { content }),
+    api.post<{ user_message: ChatMessage; assistant_message: ChatMessage }>(
+      `/chat/conversations/${conversationId}/messages`,
+      { content }
+    ),
 
   getState: (conversationId: string) =>
     api.get<ConversationState>(`/chat/conversations/${conversationId}/state`),
