@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from workassistant.models.root_locations import RootLocation
 from workassistant.models.root_scan_jobs import RootScanJob
 from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
 from workassistant.services.discovery import (
@@ -24,7 +23,7 @@ async def start_root_scan(
     root_path: str,
     force: bool = False,
 ) -> RootScanJob:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     root_location = await get_or_create_root_location(db, root_path)
 
@@ -196,12 +195,47 @@ async def get_root_scan_status(db: AsyncSession, root_scan_job_id: uuid.UUID) ->
     }
 
 
-async def get_all_scan_status(db: AsyncSession) -> list[dict]:
+async def get_all_scan_status(db: AsyncSession) -> dict:
     result = await db.execute(
         select(RootScanJob).order_by(RootScanJob.created_at.desc()).limit(20)
     )
     root_jobs = list(result.scalars().all())
-    return [await get_root_scan_status(db, rj.id) for rj in root_jobs]
+
+    root_job_ids = [rj.id for rj in root_jobs]
+    working_copy_jobs: list[WorkingCopyScanJob] = []
+    if root_job_ids:
+        wc_result = await db.execute(
+            select(WorkingCopyScanJob).where(
+                WorkingCopyScanJob.root_scan_job_id.in_(root_job_ids)
+            )
+        )
+        working_copy_jobs = list(wc_result.scalars().all())
+
+    return {
+        "root_scan_jobs": [await get_root_scan_status(db, rj.id) for rj in root_jobs],
+        "working_copy_scan_jobs": [
+            {
+                "job_id": str(job.id),
+                "root_scan_job_id": str(job.root_scan_job_id) if job.root_scan_job_id else None,
+                "working_copy_id": str(job.working_copy_id),
+                "logical_repository_id": str(job.logical_repository_id)
+                if job.logical_repository_id
+                else None,
+                "scan_mode": job.scan_mode,
+                "status": job.status,
+                "phase": job.phase,
+                "attempt_count": job.attempt_count,
+                "started_at": job.started_at.isoformat() if job.started_at else None,
+                "completed_at": job.completed_at.isoformat() if job.completed_at else None,
+                "last_heartbeat_at": job.last_heartbeat_at.isoformat()
+                if job.last_heartbeat_at
+                else None,
+                "checkpoint_summary": job.checkpoint_summary,
+                "error_message": job.error_message,
+            }
+            for job in working_copy_jobs
+        ],
+    }
 
 
 async def cancel_root_scan(db: AsyncSession, root_scan_job_id: uuid.UUID) -> dict:
@@ -210,7 +244,7 @@ async def cancel_root_scan(db: AsyncSession, root_scan_job_id: uuid.UUID) -> dic
         return {"error": f"Root scan job {root_scan_job_id} not found"}
 
     root_job.status = "cancelled"
-    root_job.completed_at = datetime.now(timezone.utc)
+    root_job.completed_at = datetime.now(UTC)
 
     result = await db.execute(
         select(WorkingCopyScanJob).where(
@@ -242,7 +276,7 @@ async def cancel_working_copy_scan(
         return {"error": f"Job {job_id} is already in terminal state: {job.status}"}
 
     job.status = "cancelled"
-    job.completed_at = datetime.now(timezone.utc)
+    job.completed_at = datetime.now(UTC)
     await db.flush()
     log.info("working_copy_scan_cancelled", job_id=str(job_id))
     return {"cancelled": True, "job_id": str(job_id)}

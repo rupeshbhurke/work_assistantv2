@@ -21,6 +21,7 @@ export interface RootScanJob {
 
 export interface WorkingCopyScanJob {
   job_id: string
+  root_scan_job_id?: string
   working_copy_id: string
   logical_repository_id?: string
   scan_mode: string

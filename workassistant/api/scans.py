@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from workassistant.database import get_db
+from workassistant.jobs.recovery import recover_interrupted_scans
 from workassistant.jobs.scan_manager import (
     cancel_root_scan,
     cancel_working_copy_scan,
@@ -16,7 +17,6 @@ from workassistant.jobs.scan_manager import (
     retry_failed_working_copy_scan,
     start_root_scan,
 )
-from workassistant.jobs.recovery import recover_interrupted_scans
 from workassistant.services.health import check_scan_process_health, check_worker_health
 
 router = APIRouter(prefix="/scans", tags=["scans"])
@@ -69,6 +69,7 @@ async def api_get_working_copy_scan_status(
         raise HTTPException(status_code=404, detail=f"Job {job_id} not found")
     return {
         "job_id": str(job.id),
+        "root_scan_job_id": str(job.root_scan_job_id) if job.root_scan_job_id else None,
         "working_copy_id": str(job.working_copy_id),
         "logical_repository_id": str(job.logical_repository_id) if job.logical_repository_id else None,
         "scan_mode": job.scan_mode,
@@ -98,14 +99,19 @@ async def api_check_worker_health(db: AsyncSession = Depends(get_db)):
 
 @router.post("/recover")
 async def api_recover_interrupted_scans(db: AsyncSession = Depends(get_db)):
-    import socket
     import os
+    import socket
     worker_id = f"api-recovery-{socket.gethostname()}-{os.getpid()}"
     from workassistant.config import get_settings
     result = await recover_interrupted_scans(
         db, worker_id, get_settings().worker_stale_heartbeat_seconds
     )
-    return result
+    return {
+        "recovered": len(result.get("recovery_actions", [])),
+        "current_worker_id": result.get("current_worker_id"),
+        "dead_workers_found": result.get("dead_workers_found"),
+        "recovery_actions": result.get("recovery_actions"),
+    }
 
 
 @router.post("/root/{root_scan_job_id}/resume")
@@ -114,6 +120,7 @@ async def api_resume_root_scan(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import select
+
     from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
 
     result = await db.execute(

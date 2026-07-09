@@ -5,7 +5,7 @@ import os
 import signal
 import socket
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,12 +27,12 @@ def _make_worker_id() -> str:
     hostname = socket.gethostname()
     pid = os.getpid()
     uid = uuid.uuid4().hex[:8]
-    ts = int(datetime.now(timezone.utc).timestamp())
+    ts = int(datetime.now(UTC).timestamp())
     return f"{hostname}-{pid}-{uid}-{ts}"
 
 
 async def register_worker(db: AsyncSession, worker_id: str) -> ScanWorker:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     worker = ScanWorker(
         id=uuid.uuid4(),
         worker_id=worker_id,
@@ -56,7 +56,7 @@ async def update_worker_heartbeat(worker_id: str) -> None:
         )
         worker = result.scalar_one_or_none()
         if worker:
-            worker.last_heartbeat_at = datetime.now(timezone.utc)
+            worker.last_heartbeat_at = datetime.now(UTC)
             worker.status = "active"
             await db.commit()
 
@@ -73,7 +73,7 @@ async def set_worker_status(worker_id: str, status: str) -> None:
 
 
 async def claim_next_job(db: AsyncSession, worker_id: str, worker_pid: int) -> WorkingCopyScanJob | None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     host_name = socket.gethostname()
 
     result = await db.execute(
@@ -142,9 +142,11 @@ async def _process_jobs(worker_id: str, settings) -> None:
 
         try:
             async with AsyncSessionLocal() as db:
-                job = await db.get(WorkingCopyScanJob, job.id)
+                current_job = await db.get(WorkingCopyScanJob, job.id)
+                if current_job is None:
+                    raise RuntimeError(f"Job {job.id} disappeared before execution")
                 await execute_working_copy_scan(
-                    db, job,
+                    db, current_job,
                     checkpoint_items=settings.scan_checkpoint_items,
                 )
                 await db.commit()
@@ -160,7 +162,7 @@ async def _process_jobs(worker_id: str, settings) -> None:
                 if failed_job and failed_job.status not in ("failed", "completed", "completed_with_warnings"):
                     failed_job.status = "failed"
                     failed_job.error_message = str(e)
-                    failed_job.completed_at = datetime.now(timezone.utc)
+                    failed_job.completed_at = datetime.now(UTC)
                     await db.commit()
 
 

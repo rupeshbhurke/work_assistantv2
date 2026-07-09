@@ -25,7 +25,7 @@ export function RootScanCard({ job, defaultExpanded = false }: RootScanCardProps
   const { data: allStatus } = useAllScanStatus()
 
   const childJobs = (allStatus?.working_copy_scan_jobs ?? []).filter(
-    (j) => j.job_id && job.queued_child_job_count !== undefined
+    (j) => j.root_scan_job_id === job.root_scan_job_id
   )
 
   const statusCounts = progress?.status_counts ?? {}

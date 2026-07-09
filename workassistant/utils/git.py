@@ -5,7 +5,6 @@ import os
 import re
 from pathlib import Path
 
-import git
 from git import InvalidGitRepositoryError, NoSuchPathError, Repo
 
 from workassistant.utils.logging import get_logger
@@ -140,7 +139,13 @@ def get_commits(path: str, max_count: int | None = None) -> list[dict]:
                     "author_name": commit.author.name,
                     "author_email": commit.author.email,
                     "commit_date": commit.committed_datetime,
-                    "subject": commit.message.split("\n")[0][:500] if commit.message else None,
+                    "subject": (
+                        commit.message.split("\n")[0][:500]
+                        if isinstance(commit.message, str)
+                        else commit.message.split(b"\n")[0].decode("utf-8", errors="replace")[:500]
+                    )
+                    if commit.message
+                    else None,
                 }
             )
         return commits
@@ -161,7 +166,6 @@ def find_git_repos(root_path: str, ignore_patterns: list[str] | None = None) -> 
         ".cache",
     ]
     found_repos: list[str] = []
-    root = Path(root_path)
 
     for dirpath, dirnames, _ in os.walk(root_path):
         current = Path(dirpath)

@@ -37,7 +37,7 @@ async def tool_get_root_scan_status(root_scan_job_id: str) -> dict:
         return await get_root_scan_status(db, uuid.UUID(root_scan_job_id))
 
 
-async def tool_get_all_scan_status() -> list[dict]:
+async def tool_get_all_scan_status() -> dict:
     async with AsyncSessionLocal() as db:
         return await get_all_scan_status(db)
 
