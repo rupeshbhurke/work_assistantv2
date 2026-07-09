@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
@@ -36,10 +36,10 @@ class CommitSummary(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    logical_repository: Mapped["LogicalRepository"] = relationship(
+    logical_repository: Mapped[LogicalRepository] = relationship(
         "LogicalRepository", back_populates="commit_summaries"
     )
-    commit_registry_entry: Mapped[Optional["RepoCommitRegistry"]] = relationship(
+    commit_registry_entry: Mapped[RepoCommitRegistry | None] = relationship(
         "RepoCommitRegistry",
         back_populates="commit_summary",
         foreign_keys="RepoCommitRegistry.summary_id",

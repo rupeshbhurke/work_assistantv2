@@ -11,8 +11,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workassistant.database import Base
 
 if TYPE_CHECKING:
-    from workassistant.models.logical_repositories import LogicalRepository
     from workassistant.models.file_occurrences import FileOccurrence
+    from workassistant.models.logical_repositories import LogicalRepository
 
 
 class FileBlobRegistry(Base):
@@ -35,10 +35,10 @@ class FileBlobRegistry(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    logical_repository: Mapped["LogicalRepository"] = relationship(
+    logical_repository: Mapped[LogicalRepository] = relationship(
         "LogicalRepository", back_populates="file_blob_registry"
     )
-    file_occurrences: Mapped[list["FileOccurrence"]] = relationship(
+    file_occurrences: Mapped[list[FileOccurrence]] = relationship(
         "FileOccurrence", back_populates="file_blob"
     )
 

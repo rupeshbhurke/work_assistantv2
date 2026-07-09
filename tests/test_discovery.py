@@ -3,15 +3,10 @@ from __future__ import annotations
 import subprocess
 import uuid
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
-
-import pytest
-import pytest_asyncio
+from unittest.mock import MagicMock
 
 from workassistant.services.discovery import (
     classify_working_copy,
-    get_or_create_logical_repository,
-    get_or_create_root_location,
 )
 from workassistant.utils.git import normalize_remote_url
 

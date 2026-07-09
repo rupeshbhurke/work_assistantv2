@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from workassistant.models.conversation_state import ConversationState
-from workassistant.models.conversations import Conversation
 from workassistant.utils.logging import get_logger
 
 log = get_logger(__name__)
@@ -46,7 +45,7 @@ async def update_conversation_state(
     last_tool_result_summary: str | None = None,
 ) -> ConversationState:
     state = await get_or_create_conversation_state(db, conversation_id)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     if active_root_scan_job_id is not None:
         state.active_root_scan_job_id = active_root_scan_job_id

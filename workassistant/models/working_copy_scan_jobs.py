@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -11,11 +11,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workassistant.database import Base
 
 if TYPE_CHECKING:
-    from workassistant.models.root_scan_jobs import RootScanJob
-    from workassistant.models.working_copies import WorkingCopy
     from workassistant.models.logical_repositories import LogicalRepository
-    from workassistant.models.scan_workers import ScanWorker
+    from workassistant.models.root_scan_jobs import RootScanJob
     from workassistant.models.scan_checkpoints import ScanCheckpoint
+    from workassistant.models.scan_workers import ScanWorker
+    from workassistant.models.working_copies import WorkingCopy
 
 
 class WorkingCopyScanJob(Base):
@@ -62,16 +62,16 @@ class WorkingCopyScanJob(Base):
         UUID(as_uuid=True), ForeignKey("scan_workers.id"), nullable=True
     )
 
-    root_scan_job: Mapped[Optional["RootScanJob"]] = relationship(
+    root_scan_job: Mapped[RootScanJob | None] = relationship(
         "RootScanJob", back_populates="working_copy_scan_jobs"
     )
-    working_copy: Mapped["WorkingCopy"] = relationship("WorkingCopy", back_populates="working_copy_scan_jobs")
-    logical_repository: Mapped[Optional["LogicalRepository"]] = relationship(
+    working_copy: Mapped[WorkingCopy] = relationship("WorkingCopy", back_populates="working_copy_scan_jobs")
+    logical_repository: Mapped[LogicalRepository | None] = relationship(
         "LogicalRepository", back_populates="working_copy_scan_jobs"
     )
-    scan_worker: Mapped[Optional["ScanWorker"]] = relationship(
+    scan_worker: Mapped[ScanWorker | None] = relationship(
         "ScanWorker", back_populates="working_copy_scan_jobs"
     )
-    scan_checkpoints: Mapped[list["ScanCheckpoint"]] = relationship(
+    scan_checkpoints: Mapped[list[ScanCheckpoint]] = relationship(
         "ScanCheckpoint", back_populates="working_copy_scan_job"
     )

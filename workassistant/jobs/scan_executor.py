@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +35,7 @@ async def save_checkpoint(
         )
     )
     cp = result.scalar_one_or_none()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     if cp is None:
         cp = ScanCheckpoint(
@@ -150,7 +150,7 @@ async def register_commits(
     commits: list[dict],
     first_seen_working_copy_id: uuid.UUID,
 ) -> int:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     new_count = 0
     for commit in commits:
         sha = commit["sha"]
@@ -191,7 +191,7 @@ async def execute_working_copy_scan(
     job: WorkingCopyScanJob,
     checkpoint_items: int = 50,
 ) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     job.status = "running"
     job.started_at = job.started_at or now
     job.attempt_count += 1
@@ -206,7 +206,7 @@ async def execute_working_copy_scan(
 
         # Phase: metadata
         job.phase = "metadata"
-        job.last_heartbeat_at = datetime.now(timezone.utc)
+        job.last_heartbeat_at = datetime.now(UTC)
         await db.flush()
 
         meta = get_working_copy_metadata(wc.folder_path)
@@ -233,7 +233,7 @@ async def execute_working_copy_scan(
 
         # Phase: commit_discovery
         job.phase = "commit_discovery"
-        job.last_heartbeat_at = datetime.now(timezone.utc)
+        job.last_heartbeat_at = datetime.now(UTC)
         await db.flush()
 
         current_commits = get_commits(wc.folder_path)
@@ -252,7 +252,7 @@ async def execute_working_copy_scan(
 
         # Phase: commit_processing
         job.phase = "commit_processing"
-        job.last_progress_at = datetime.now(timezone.utc)
+        job.last_progress_at = datetime.now(UTC)
         await db.flush()
 
         worklist = await build_commit_worklist(
@@ -295,7 +295,7 @@ async def execute_working_copy_scan(
 
                 claimed.summary_status = "processed"
                 claimed.summary_id = summary.id
-                claimed.processed_at = datetime.now(timezone.utc)
+                claimed.processed_at = datetime.now(UTC)
                 processed += 1
 
                 log.info(
@@ -318,8 +318,8 @@ async def execute_working_copy_scan(
 
             # Checkpoint every N items
             if (i + 1) % checkpoint_items == 0:
-                job.last_heartbeat_at = datetime.now(timezone.utc)
-                job.last_progress_at = datetime.now(timezone.utc)
+                job.last_heartbeat_at = datetime.now(UTC)
+                job.last_progress_at = datetime.now(UTC)
                 await save_checkpoint(
                     db, job, "commit_processing", "chunk",
                     sha,
@@ -329,7 +329,7 @@ async def execute_working_copy_scan(
 
         # Phase: finalize
         job.phase = "finalize"
-        job.last_heartbeat_at = datetime.now(timezone.utc)
+        job.last_heartbeat_at = datetime.now(UTC)
         await db.flush()
 
         # Check if HEAD changed during scan
@@ -349,7 +349,7 @@ async def execute_working_copy_scan(
         else:
             job.status = "completed"
 
-        job.completed_at = datetime.now(timezone.utc)
+        job.completed_at = datetime.now(UTC)
 
         wc.last_scanned_at = job.completed_at
         wc.last_successful_scan_at = job.completed_at
@@ -367,7 +367,7 @@ async def execute_working_copy_scan(
     except Exception as e:
         job.status = "failed"
         job.error_message = str(e)
-        job.completed_at = datetime.now(timezone.utc)
+        job.completed_at = datetime.now(UTC)
         await db.flush()
         log.error(
             "job_failed",

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -22,7 +22,7 @@ def _make_job(status: str, heartbeat_age_seconds: float | None, pid: int | None 
     job.worker_pid = pid
 
     if heartbeat_age_seconds is not None:
-        job.last_heartbeat_at = datetime.now(timezone.utc) - timedelta(
+        job.last_heartbeat_at = datetime.now(UTC) - timedelta(
             seconds=heartbeat_age_seconds
         )
     else:
@@ -36,13 +36,13 @@ class TestSecondsince:
         assert _seconds_since(None) is None
 
     def test_recent_returns_small_value(self):
-        dt = datetime.now(timezone.utc) - timedelta(seconds=5)
+        dt = datetime.now(UTC) - timedelta(seconds=5)
         result = _seconds_since(dt)
         assert result is not None
         assert 4 <= result <= 10
 
     def test_old_date_returns_large_value(self):
-        dt = datetime.now(timezone.utc) - timedelta(seconds=300)
+        dt = datetime.now(UTC) - timedelta(seconds=300)
         result = _seconds_since(dt)
         assert result is not None
         assert result >= 290

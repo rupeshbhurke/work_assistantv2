@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
@@ -11,12 +11,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workassistant.database import Base
 
 if TYPE_CHECKING:
-    from workassistant.models.logical_repositories import LogicalRepository
-    from workassistant.models.root_locations import RootLocation
-    from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
-    from workassistant.models.scan_checkpoints import ScanCheckpoint
-    from workassistant.models.repo_commit_registry import RepoCommitRegistry
     from workassistant.models.file_occurrences import FileOccurrence
+    from workassistant.models.logical_repositories import LogicalRepository
+    from workassistant.models.repo_commit_registry import RepoCommitRegistry
+    from workassistant.models.root_locations import RootLocation
+    from workassistant.models.scan_checkpoints import ScanCheckpoint
+    from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
 
 
 class WorkingCopy(Base):
@@ -52,18 +52,18 @@ class WorkingCopy(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    logical_repository: Mapped[Optional["LogicalRepository"]] = relationship(
+    logical_repository: Mapped[LogicalRepository | None] = relationship(
         "LogicalRepository", back_populates="working_copies"
     )
-    root_location: Mapped["RootLocation"] = relationship("RootLocation", back_populates="working_copies")
-    working_copy_scan_jobs: Mapped[list["WorkingCopyScanJob"]] = relationship(
+    root_location: Mapped[RootLocation] = relationship("RootLocation", back_populates="working_copies")
+    working_copy_scan_jobs: Mapped[list[WorkingCopyScanJob]] = relationship(
         "WorkingCopyScanJob", back_populates="working_copy"
     )
-    scan_checkpoints: Mapped[list["ScanCheckpoint"]] = relationship("ScanCheckpoint", back_populates="working_copy")
-    commit_registry_entries: Mapped[list["RepoCommitRegistry"]] = relationship(
+    scan_checkpoints: Mapped[list[ScanCheckpoint]] = relationship("ScanCheckpoint", back_populates="working_copy")
+    commit_registry_entries: Mapped[list[RepoCommitRegistry]] = relationship(
         "RepoCommitRegistry", back_populates="first_seen_working_copy"
     )
-    file_occurrences: Mapped[list["FileOccurrence"]] = relationship("FileOccurrence", back_populates="working_copy")
+    file_occurrences: Mapped[list[FileOccurrence]] = relationship("FileOccurrence", back_populates="working_copy")
 
     __table_args__ = (
         Index(

@@ -35,7 +35,7 @@ class ScanWorker(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    root_scan_jobs: Mapped[list["RootScanJob"]] = relationship("RootScanJob", back_populates="scan_worker")
-    working_copy_scan_jobs: Mapped[list["WorkingCopyScanJob"]] = relationship(
+    root_scan_jobs: Mapped[list[RootScanJob]] = relationship("RootScanJob", back_populates="scan_worker")
+    working_copy_scan_jobs: Mapped[list[WorkingCopyScanJob]] = relationship(
         "WorkingCopyScanJob", back_populates="scan_worker"
     )

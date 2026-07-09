@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from workassistant.database import get_db
 from workassistant.models.chat_messages import ChatMessage
 from workassistant.models.conversations import Conversation
-from workassistant.models.conversation_state import ConversationState
 from workassistant.services.chat import get_or_create_conversation_state, update_conversation_state
 
 router = APIRouter(prefix="/chat", tags=["chat"])

@@ -1,11 +1,7 @@
 from __future__ import annotations
 
-import os
 import subprocess
-import tempfile
 from pathlib import Path
-
-import pytest
 
 from workassistant.utils.git import (
     extract_provider,
@@ -13,7 +9,6 @@ from workassistant.utils.git import (
     find_git_repos,
     get_working_copy_metadata,
     is_git_repo,
-    normalize_path,
     normalize_remote_url,
 )
 

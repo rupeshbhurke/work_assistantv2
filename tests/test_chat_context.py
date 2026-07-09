@@ -93,8 +93,7 @@ class TestConversationState:
         added_states = []
         mock_db.add = MagicMock(side_effect=lambda x: added_states.append(x))
 
-        from workassistant.models.conversation_state import ConversationState
-        state = await get_or_create_conversation_state(mock_db, conversation_id)
+        await get_or_create_conversation_state(mock_db, conversation_id)
 
         assert mock_db.add.called
         added = added_states[0]

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import psutil
 from sqlalchemy import select
@@ -18,9 +18,9 @@ log = get_logger(__name__)
 def _seconds_since(dt: datetime | None) -> float | None:
     if dt is None:
         return None
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return (now - dt).total_seconds()
 
 
@@ -151,7 +151,7 @@ async def check_worker_health(db: AsyncSession) -> list[dict]:
 async def mark_stale_workers_dead(db: AsyncSession) -> list[str]:
     settings = get_settings()
     stale_threshold = settings.worker_stale_heartbeat_seconds
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     result = await db.execute(
         select(ScanWorker).where(ScanWorker.status.in_(["starting", "active"]))

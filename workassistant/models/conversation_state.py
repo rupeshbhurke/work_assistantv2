@@ -12,10 +12,6 @@ from workassistant.database import Base
 
 if TYPE_CHECKING:
     from workassistant.models.conversations import Conversation
-    from workassistant.models.root_scan_jobs import RootScanJob
-    from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
-    from workassistant.models.working_copies import WorkingCopy
-    from workassistant.models.logical_repositories import LogicalRepository
 
 
 class ConversationState(Base):
@@ -45,4 +41,4 @@ class ConversationState(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    conversation: Mapped["Conversation"] = relationship("Conversation", back_populates="state")
+    conversation: Mapped[Conversation] = relationship("Conversation", back_populates="state")

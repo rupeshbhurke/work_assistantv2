@@ -31,5 +31,5 @@ class RootLocation(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    root_scan_jobs: Mapped[list["RootScanJob"]] = relationship("RootScanJob", back_populates="root_location")
-    working_copies: Mapped[list["WorkingCopy"]] = relationship("WorkingCopy", back_populates="root_location")
+    root_scan_jobs: Mapped[list[RootScanJob]] = relationship("RootScanJob", back_populates="root_location")
+    working_copies: Mapped[list[WorkingCopy]] = relationship("WorkingCopy", back_populates="root_location")

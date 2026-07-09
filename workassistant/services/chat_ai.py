@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from typing import Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -75,7 +74,7 @@ async def get_ai_response(
     db: AsyncSession,
     conversation_id: uuid.UUID,
     user_message: str,
-) -> tuple[str, Optional[list[dict]]]:
+) -> tuple[str, list[dict] | None]:
     """
     Call Agno agent with conversation history and return (response_text, tool_calls).
     Fetches prior messages from the DB to give the agent context.

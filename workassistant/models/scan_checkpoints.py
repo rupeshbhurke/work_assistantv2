@@ -11,8 +11,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workassistant.database import Base
 
 if TYPE_CHECKING:
-    from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
     from workassistant.models.working_copies import WorkingCopy
+    from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
 
 
 class ScanCheckpoint(Base):
@@ -41,7 +41,7 @@ class ScanCheckpoint(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    working_copy_scan_job: Mapped["WorkingCopyScanJob"] = relationship(
+    working_copy_scan_job: Mapped[WorkingCopyScanJob] = relationship(
         "WorkingCopyScanJob", back_populates="scan_checkpoints"
     )
-    working_copy: Mapped["WorkingCopy"] = relationship("WorkingCopy", back_populates="scan_checkpoints")
+    working_copy: Mapped[WorkingCopy] = relationship("WorkingCopy", back_populates="scan_checkpoints")

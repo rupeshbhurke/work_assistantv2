@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
@@ -58,8 +58,8 @@ class RootScanJob(Base):
         UUID(as_uuid=True), ForeignKey("scan_workers.id"), nullable=True
     )
 
-    root_location: Mapped["RootLocation"] = relationship("RootLocation", back_populates="root_scan_jobs")
-    scan_worker: Mapped[Optional["ScanWorker"]] = relationship("ScanWorker", back_populates="root_scan_jobs")
-    working_copy_scan_jobs: Mapped[list["WorkingCopyScanJob"]] = relationship(
+    root_location: Mapped[RootLocation] = relationship("RootLocation", back_populates="root_scan_jobs")
+    scan_worker: Mapped[ScanWorker | None] = relationship("ScanWorker", back_populates="root_scan_jobs")
+    working_copy_scan_jobs: Mapped[list[WorkingCopyScanJob]] = relationship(
         "WorkingCopyScanJob", back_populates="root_scan_job"
     )

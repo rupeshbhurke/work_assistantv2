@@ -11,12 +11,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workassistant.database import Base
 
 if TYPE_CHECKING:
-    from workassistant.models.working_copies import WorkingCopy
-    from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
-    from workassistant.models.repo_commit_registry import RepoCommitRegistry
     from workassistant.models.commit_summaries import CommitSummary
     from workassistant.models.file_blob_registry import FileBlobRegistry
     from workassistant.models.file_occurrences import FileOccurrence
+    from workassistant.models.repo_commit_registry import RepoCommitRegistry
+    from workassistant.models.working_copies import WorkingCopy
+    from workassistant.models.working_copy_scan_jobs import WorkingCopyScanJob
 
 
 class LogicalRepository(Base):
@@ -38,20 +38,20 @@ class LogicalRepository(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    working_copies: Mapped[list["WorkingCopy"]] = relationship("WorkingCopy", back_populates="logical_repository")
-    working_copy_scan_jobs: Mapped[list["WorkingCopyScanJob"]] = relationship(
+    working_copies: Mapped[list[WorkingCopy]] = relationship("WorkingCopy", back_populates="logical_repository")
+    working_copy_scan_jobs: Mapped[list[WorkingCopyScanJob]] = relationship(
         "WorkingCopyScanJob", back_populates="logical_repository"
     )
-    commit_registry_entries: Mapped[list["RepoCommitRegistry"]] = relationship(
+    commit_registry_entries: Mapped[list[RepoCommitRegistry]] = relationship(
         "RepoCommitRegistry", back_populates="logical_repository"
     )
-    commit_summaries: Mapped[list["CommitSummary"]] = relationship(
+    commit_summaries: Mapped[list[CommitSummary]] = relationship(
         "CommitSummary", back_populates="logical_repository"
     )
-    file_blob_registry: Mapped[list["FileBlobRegistry"]] = relationship(
+    file_blob_registry: Mapped[list[FileBlobRegistry]] = relationship(
         "FileBlobRegistry", back_populates="logical_repository"
     )
-    file_occurrences: Mapped[list["FileOccurrence"]] = relationship(
+    file_occurrences: Mapped[list[FileOccurrence]] = relationship(
         "FileOccurrence", back_populates="logical_repository"
     )
 

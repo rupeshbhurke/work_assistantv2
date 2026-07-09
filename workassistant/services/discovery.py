@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import select
@@ -68,7 +68,7 @@ async def get_or_create_root_location(db: AsyncSession, path: str) -> RootLocati
 async def get_or_create_logical_repository(
     db: AsyncSession, remote_url: str | None, folder_path: str
 ) -> LogicalRepository:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     normalized_url = normalize_remote_url(remote_url)
 
     if normalized_url:
@@ -141,7 +141,7 @@ async def scan_root_structure(
     root_scan_job_id: uuid.UUID | None = None,
 ) -> DiscoveryResult:
     result = DiscoveryResult()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     root_path = root_location.normalized_path
 
     log.info(

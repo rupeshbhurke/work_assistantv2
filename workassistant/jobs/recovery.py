@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import uuid
-from datetime import datetime, timezone
-
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from workassistant.models.root_scan_jobs import RootScanJob
@@ -20,7 +17,6 @@ async def recover_interrupted_scans(
     current_worker_id: str,
     stale_threshold_seconds: int = 60,
 ) -> dict:
-    now = datetime.now(timezone.utc)
     recovery_log: list[dict] = []
 
     # Find workers that are not the current one and are in starting/active state

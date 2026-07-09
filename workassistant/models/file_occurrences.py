@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
@@ -11,9 +11,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workassistant.database import Base
 
 if TYPE_CHECKING:
-    from workassistant.models.working_copies import WorkingCopy
-    from workassistant.models.logical_repositories import LogicalRepository
     from workassistant.models.file_blob_registry import FileBlobRegistry
+    from workassistant.models.logical_repositories import LogicalRepository
+    from workassistant.models.working_copies import WorkingCopy
 
 
 class FileOccurrence(Base):
@@ -41,11 +41,11 @@ class FileOccurrence(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    working_copy: Mapped["WorkingCopy"] = relationship("WorkingCopy", back_populates="file_occurrences")
-    logical_repository: Mapped["LogicalRepository"] = relationship(
+    working_copy: Mapped[WorkingCopy] = relationship("WorkingCopy", back_populates="file_occurrences")
+    logical_repository: Mapped[LogicalRepository] = relationship(
         "LogicalRepository", back_populates="file_occurrences"
     )
-    file_blob: Mapped[Optional["FileBlobRegistry"]] = relationship("FileBlobRegistry", back_populates="file_occurrences")
+    file_blob: Mapped[FileBlobRegistry | None] = relationship("FileBlobRegistry", back_populates="file_occurrences")
 
     __table_args__ = (
         Index(

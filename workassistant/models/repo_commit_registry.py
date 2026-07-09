@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Index, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
@@ -11,8 +11,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workassistant.database import Base
 
 if TYPE_CHECKING:
-    from workassistant.models.logical_repositories import LogicalRepository
     from workassistant.models.commit_summaries import CommitSummary
+    from workassistant.models.logical_repositories import LogicalRepository
     from workassistant.models.working_copies import WorkingCopy
 
 
@@ -46,13 +46,13 @@ class RepoCommitRegistry(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    logical_repository: Mapped["LogicalRepository"] = relationship(
+    logical_repository: Mapped[LogicalRepository] = relationship(
         "LogicalRepository", back_populates="commit_registry_entries"
     )
-    commit_summary: Mapped[Optional["CommitSummary"]] = relationship(
+    commit_summary: Mapped[CommitSummary | None] = relationship(
         "CommitSummary", back_populates="commit_registry_entry", foreign_keys=[summary_id]
     )
-    first_seen_working_copy: Mapped[Optional["WorkingCopy"]] = relationship(
+    first_seen_working_copy: Mapped[WorkingCopy | None] = relationship(
         "WorkingCopy", back_populates="commit_registry_entries"
     )
 
